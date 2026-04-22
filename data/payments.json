@@ -1,0 +1,57 @@
+[
+  {
+    "id": 1,
+    "bookingId": 6,
+    "phone": "254112804651",
+    "amount": 10000,
+    "status": "mock-success",
+    "checkoutRequestId": "MOCK-1776805439942",
+    "merchantRequestId": "MOCK-MERCHANT-1776805439942",
+    "provider": "mpesa-mock",
+    "createdAt": "2026-04-21T21:03:59.943Z"
+  },
+  {
+    "id": 2,
+    "bookingId": 6,
+    "phone": "254112804651",
+    "amount": 10000,
+    "status": "mock-success",
+    "checkoutRequestId": "MOCK-1776805472690",
+    "merchantRequestId": "MOCK-MERCHANT-1776805472690",
+    "provider": "mpesa-mock",
+    "createdAt": "2026-04-21T21:04:32.692Z"
+  },
+  {
+    "id": 3,
+    "bookingId": 7,
+    "phone": "254112804651",
+    "amount": 5000,
+    "status": "mock-success",
+    "checkoutRequestId": "MOCK-1776806087257",
+    "merchantRequestId": "MOCK-MERCHANT-1776806087257",
+    "provider": "mpesa-mock",
+    "createdAt": "2026-04-21T21:14:47.257Z"
+  },
+  {
+    "id": 4,
+    "bookingId": 7,
+    "phone": "254112804651",
+    "amount": 5000,
+    "status": "mock-success",
+    "checkoutRequestId": "MOCK-1776806122168",
+    "merchantRequestId": "MOCK-MERCHANT-1776806122168",
+    "provider": "mpesa-mock",
+    "createdAt": "2026-04-21T21:15:22.169Z"
+  },
+  {
+    "id": 5,
+    "bookingId": 7,
+    "phone": "254112804651",
+    "amount": 5000,
+    "status": "mock-success",
+    "checkoutRequestId": "MOCK-1776806449992",
+    "merchantRequestId": "MOCK-MERCHANT-1776806449992",
+    "provider": "mpesa-mock",
+    "createdAt": "2026-04-21T21:20:49.993Z"
+  }
+]

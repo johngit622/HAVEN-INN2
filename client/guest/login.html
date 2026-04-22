@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Login - Haven Inn</title>
+
+        <style>
+            body {
+                margin: 0;
+                font-family: Arial;
+                background: url("../images/hotel-bg.jpg") no-repeat center
+                    center/cover;
+                height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            body::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.6);
+            }
+
+            .login-box {
+                position: relative;
+                z-index: 1;
+                background: white;
+                padding: 30px;
+                width: 320px;
+                border-radius: 10px;
+                text-align: center;
+                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            }
+
+            h2 {
+                margin-bottom: 20px;
+            }
+
+            input {
+                width: 100%;
+                padding: 10px;
+                margin: 10px 0;
+                border-radius: 5px;
+                border: 1px solid #ccc;
+            }
+
+            .password-box {
+                position: relative;
+            }
+
+            .show-btn {
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                cursor: pointer;
+                font-size: 12px;
+                color: #3498db;
+            }
+
+            .forgot {
+                text-align: right;
+                font-size: 13px;
+            }
+
+            .forgot a {
+                text-decoration: none;
+                color: #3498db;
+            }
+
+            button {
+                width: 100%;
+                padding: 10px;
+                background: #ff5a5f;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+            }
+
+            button:hover {
+                background: #e04848;
+            }
+
+            .links {
+                margin-top: 15px;
+                font-size: 14px;
+            }
+
+            .links a {
+                text-decoration: none;
+                color: #3498db;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="login-box">
+            <h2>Login</h2>
+
+            <!-- EMAIL -->
+            <input type="email" id="email" placeholder="Enter Email" />
+
+            <!-- PASSWORD -->
+            <div class="password-box">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter Password"
+                />
+                <span class="show-btn" onclick="togglePassword('password')"
+                    >Show</span
+                >
+            </div>
+
+            <!-- FORGOT PASSWORD -->
+            <div class="forgot">
+                <a href="#" onclick="forgotPassword()">Forgot Password?</a>
+            </div>
+
+            <button onclick="loginUser()">Login</button>
+
+            <div class="links">
+                <p>
+                    Don't have an account? <a href="register.html">Register</a>
+                </p>
+            </div>
+        </div>
+
+        <script src="../js/app.js"></script>
+    </body>
+</html>

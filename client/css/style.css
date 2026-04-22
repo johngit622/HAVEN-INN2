@@ -1,0 +1,149 @@
+/* ===== General Styles ===== */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: linear-gradient(to right, #eef2f3, #ffffff);
+}
+
+/* ===== Header ===== */
+header {
+    background: url("../images/login-bg.jpg") no-repeat center center/cover;
+    color: white;
+    padding: 50px 20px;
+    text-align: center;
+    position: relative;
+}
+
+/* Overlay */
+header::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 0;
+
+    /* 🔥 THIS IS THE REAL FIX */
+    pointer-events: none;
+}
+
+/* Make ALL header content clickable */
+header * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Navigation */
+nav {
+    margin-bottom: 10px;
+}
+nav {
+    position: relative;
+    z-index: 9999;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 10px;
+    font-weight: bold;
+    padding: 8px 12px;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+/* Hover effect */
+nav a:hover {
+    background: rgba(255, 255, 255, 0.2);
+    text-decoration: none;
+}
+
+/* ===== Main Content ===== */
+main {
+    max-width: 1200px;
+    margin: -40px auto 20px;
+    padding: 20px;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 28px;
+    color: #333;
+}
+
+/* ===== Room Cards ===== */
+.rooms {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.room-card {
+    background: white;
+    width: 300px;
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    transition: transform 0.3s;
+}
+
+.room-card:hover {
+    transform: translateY(-5px);
+}
+
+/* ===== Room Images ===== */
+.room-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.room-images img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 20px;
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+    cursor: pointer;
+}
+
+.room-images img:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== Buttons ===== */
+button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background-color: #2980b9;
+}
+
+/* ===== Responsive ===== */
+@media screen and (max-width: 768px) {
+    .rooms {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .room-images img:hover {
+        transform: none;
+        box-shadow: none;
+    }
+}

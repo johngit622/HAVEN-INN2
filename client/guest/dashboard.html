@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Haven Inn Dashboard</title>
+        <link rel="stylesheet" href="../css/style.css" />
+
+        <style>
+            :root {
+                --bg: #eef4ff;
+                --bg-2: #f8fbff;
+                --card: #ffffff;
+                --text: #1f2d3d;
+                --muted: #5c6b7a;
+                --primary: #4f8df6;
+                --primary-hover: #3d78de;
+                --accent: #0ca789;
+                --line: #dfe9ff;
+                --shadow: 0 14px 30px rgba(39, 70, 122, 0.16);
+                --radius: 18px;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+                background:
+                    radial-gradient(
+                        circle at 10% 15%,
+                        #dbe8ff 0%,
+                        transparent 38%
+                    ),
+                    radial-gradient(
+                        circle at 88% 82%,
+                        #d8fff3 0%,
+                        transparent 36%
+                    ),
+                    linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 100%);
+                color: var(--text);
+            }
+
+            header {
+                background: url("../images/hotel-bg.jpg") center/cover no-repeat;
+                padding: 42px 16px;
+                text-align: center;
+                color: #fff;
+                position: relative;
+            }
+
+            header::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.58);
+            }
+
+            header > * {
+                position: relative;
+                z-index: 1;
+            }
+
+            nav {
+                margin: 0 auto 12px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                padding: 8px 12px;
+                border-radius: 14px;
+                background: rgba(255, 255, 255, 0.16);
+                border: 1px solid rgba(255, 255, 255, 0.35);
+                box-shadow:
+                    0 10px 24px rgba(0, 0, 0, 0.18),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+
+            nav a {
+                display: inline-block;
+                text-decoration: none;
+                color: #fff;
+                font-weight: 700;
+                margin: 0;
+                padding: 8px 12px;
+                border-radius: 10px;
+                transition:
+                    background 0.2s ease,
+                    transform 0.15s ease,
+                    color 0.2s ease;
+            }
+
+            nav a:hover {
+                background: rgba(255, 255, 255, 0.28);
+                color: #ffffff;
+                transform: translateY(-1px);
+            }
+
+            header h1 {
+                margin: 10px 0 6px;
+                font-size: 2rem;
+            }
+
+            #welcomeUser {
+                margin: 0;
+                color: #e9f6ff;
+                font-weight: 600;
+                font-size: 1.05rem;
+            }
+
+            .rooms {
+                max-width: 760px;
+                margin: 34px auto 50px;
+                padding: 0 16px;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(320px, 1fr));
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .room-card {
+                background: linear-gradient(180deg, #ffffff 0%, #f6fbff 100%);
+                border: 1px solid var(--line);
+                border-radius: var(--radius);
+                padding: 20px;
+                text-align: center;
+                box-shadow: var(--shadow);
+                position: relative;
+                overflow: hidden;
+                transition:
+                    transform 0.2s ease,
+                    box-shadow 0.25s ease;
+            }
+
+            .room-card h3 {
+                margin: 0 0 14px;
+                font-size: 1.35rem;
+            }
+
+            .room-images {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+                background: linear-gradient(135deg, #eef5ff 0%, #ebfff8 100%);
+                border: 1px solid #d9e8ff;
+                border-radius: 14px;
+                padding: 8px;
+            }
+
+            .room-images img {
+                width: 100%;
+                height: 112px;
+                object-fit: cover;
+                border-radius: 12px;
+                cursor: pointer;
+                border: 1px solid #dce6f0;
+                transition:
+                    transform 0.2s ease,
+                    box-shadow 0.2s ease;
+            }
+
+            .room-images img:hover {
+                transform: translateY(-2px) scale(1.03);
+                box-shadow: 0 10px 20px rgba(79, 141, 246, 0.3);
+            }
+
+            .price {
+                margin: 16px 0 14px;
+                font-weight: 800;
+                color: var(--accent);
+                font-size: 1.15rem;
+                letter-spacing: 0.2px;
+            }
+
+            button {
+                padding: 11px 18px;
+                background: linear-gradient(135deg, #5b97fb 0%, #4f8df6 100%);
+                color: #fff;
+                border: none;
+                border-radius: 10px;
+                cursor: pointer;
+                font-weight: 700;
+                font-size: 0.95rem;
+                transition:
+                    background 0.2s ease,
+                    transform 0.15s ease,
+                    box-shadow 0.2s ease;
+                box-shadow: 0 8px 16px rgba(79, 141, 246, 0.28);
+            }
+
+            button:hover {
+                background: linear-gradient(135deg, #4a88f3 0%, #3d78de 100%);
+                transform: translateY(-1px);
+                box-shadow: 0 10px 18px rgba(61, 120, 222, 0.34);
+            }
+
+            @media (max-width: 900px) {
+                .rooms {
+                    max-width: 700px;
+                    gap: 10px;
+                }
+            }
+
+            @media (max-width: 700px) {
+                header h1 {
+                    font-size: 1.65rem;
+                }
+
+                .rooms {
+                    grid-template-columns: 1fr;
+                    max-width: 460px;
+                    gap: 16px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <header>
+            <nav>
+                <a href="dashboard.html">Home</a>
+                <a href="booking.html">Book Now</a>
+                <a
+                    href="#"
+                    onclick="
+                        logout();
+                        return false;
+                    "
+                    >Logout</a
+                >
+            </nav>
+            <h1>Haven Inn Dashboard</h1>
+            <h2 id="welcomeUser"></h2>
+        </header>
+
+        <main class="rooms">
+            <section class="room-card">
+                <h3>Deluxe Room</h3>
+                <div class="room-images">
+                    <img
+                        src="../images/deluxe.jpg"
+                        alt="Deluxe Room image 1"
+                        onclick="
+                            viewRoom(
+                                'Deluxe Room',
+                                'Ksh 3,500 / night',
+                                '../images/deluxe.jpg',
+                                'Comfortable deluxe room with WiFi and TV',
+                            )
+                        "
+                    />
+                    <img
+                        src="../images/deluxe2.jpg"
+                        alt="Deluxe Room image 2"
+                        onclick="
+                            viewRoom(
+                                'Deluxe Room',
+                                'Ksh 3,500 / night',
+                                '../images/deluxe2.jpg',
+                                'Comfortable deluxe room with WiFi and TV',
+                            )
+                        "
+                    />
+                    <img
+                        src="../images/deluxe3.jpg"
+                        alt="Deluxe Room image 3"
+                        onclick="
+                            viewRoom(
+                                'Deluxe Room',
+                                'Ksh 3,500 / night',
+                                '../images/deluxe3.jpg',
+                                'Comfortable deluxe room with WiFi and TV',
+                            )
+                        "
+                    />
+                    <img
+                        src="../images/deluxe4.jpg"
+                        alt="Deluxe Room image 4"
+                        onclick="
+                            viewRoom(
+                                'Deluxe Room',
+                                'Ksh 3,500 / night',
+                                '../images/deluxe4.jpg',
+                                'Comfortable deluxe room with WiFi and TV',
+                            )
+                        "
+                    />
+                </div>
+                <p class="price">Ksh 3,500 / night</p>
+                <button
+                    onclick="
+                        bookRoom(
+                            'Deluxe Room',
+                            'Ksh 3,500 / night',
+                            '../images/deluxe.jpg',
+                            'Comfortable deluxe room with WiFi and TV',
+                        )
+                    "
+                >
+                    Book Now
+                </button>
+            </section>
+
+            <section class="room-card">
+                <h3>Executive Suite</h3>
+                <div class="room-images">
+                    <img
+                        src="../images/suite.jpg"
+                        alt="Executive Suite image 1"
+                        onclick="
+                            viewRoom(
+                                'Executive Suite',
+                                'Ksh 5,000 / night',
+                                '../images/suite.jpg',
+                                'Luxury suite with balcony and king bed',
+                            )
+                        "
+                    />
+                    <img
+                        src="../images/suite2.jpg"
+                        alt="Executive Suite image 2"
+                        onclick="
+                            viewRoom(
+                                'Executive Suite',
+                                'Ksh 5,000 / night',
+                                '../images/suite2.jpg',
+                                'Luxury suite with balcony and king bed',
+                            )
+                        "
+                    />
+                    <img
+                        src="../images/suite3.jpg"
+                        alt="Executive Suite image 3"
+                        onclick="
+                            viewRoom(
+                                'Executive Suite',
+                                'Ksh 5,000 / night',
+                                '../images/suite3.jpg',
+                                'Luxury suite with balcony and king bed',
+                            )
+                        "
+                    />
+                    <img
+                        src="../images/suite4.jpg"
+                        alt="Executive Suite image 4"
+                        onclick="
+                            viewRoom(
+                                'Executive Suite',
+                                'Ksh 5,000 / night',
+                                '../images/suite4.jpg',
+                                'Luxury suite with balcony and king bed',
+                            )
+                        "
+                    />
+                </div>
+                <p class="price">Ksh 5,000 / night</p>
+                <button
+                    onclick="
+                        bookRoom(
+                            'Executive Suite',
+                            'Ksh 5,000 / night',
+                            '../images/suite.jpg',
+                            'Luxury suite with balcony and king bed',
+                        )
+                    "
+                >
+                    Book Now
+                </button>
+            </section>
+        </main>
+
+        <script>
+            function saveRoom(name, price, image, desc) {
+                localStorage.setItem("roomName", name);
+                localStorage.setItem("roomPrice", price);
+                localStorage.setItem("roomImage", image);
+                localStorage.setItem("roomDesc", desc);
+
+                localStorage.setItem(
+                    "selectedRoom",
+                    JSON.stringify({
+                        name,
+                        image,
+                        description: desc,
+                        displayPrice: price,
+                    }),
+                );
+            }
+
+            function viewRoom(name, price, image, desc) {
+                saveRoom(name, price, image, desc);
+                window.location.href = "room-details.html";
+            }
+
+            function bookRoom(name, price, image, desc) {
+                const user = localStorage.getItem("user");
+
+                if (!user) {
+                    alert("Please login first");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                saveRoom(name, price, image, desc);
+                window.location.href = "booking.html";
+            }
+
+            function logout() {
+                localStorage.removeItem("user");
+                alert("Logged out successfully");
+                window.location.href = "login.html";
+            }
+
+            const user = localStorage.getItem("user");
+            if (!user) {
+                alert("Please login first");
+                window.location.href = "login.html";
+            } else {
+                const welcome = document.getElementById("welcomeUser");
+                if (welcome) {
+                    welcome.textContent = "Welcome, " + user;
+                }
+            }
+        </script>
+
+        <script src="../js/app.js"></script>
+    </body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Haven Inn</title>
+  <link rel="stylesheet" href="css/landing.css">
+</head>
+
+<body>
+
+<!-- HERO SECTION -->
+<section class="hero">
+
+  <div class="overlay"></div>
+
+  <div class="content">
+    <h1>Welcome to Haven Inn</h1>
+    <p>Find your perfect stay at affordable prices</p>
+
+    <!-- SEARCH BAR -->
+    <div class="search-box">
+
+      <select id="location">
+  <option value="">Select Location</option>
+  <option value="Nairobi">Nairobi</option>
+  <option value="Mombasa">Mombasa</option>
+  <option value="Eldoret">Eldoret</option>
+</select>
+
+      <div class="input-group">
+        <label>Check-in</label>
+        <input type="date">
+      </div>
+
+      <div class="input-group">
+        <label>Check-out</label>
+        <input type="date">
+      </div>
+
+      <div class="input-group">
+        <label>Guests</label>
+        <input type="number" min="1" placeholder="Guests">
+      </div>
+
+      <button onclick="searchRooms()">Search</button>
+
+    </div>
+  </div>
+
+</section>
+
+<script>
+function searchRooms(){
+  window.location.href = "guest/dashboard.html";
+}
+</script>
+
+</body>
+</html>

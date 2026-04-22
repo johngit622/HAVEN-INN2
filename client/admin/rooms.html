@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage Rooms</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="../js/app.js" defer></script>
+</head>
+<body>
+
+  <header>
+    <h1>Manage Rooms</h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="rooms.html">Rooms</a>
+      <a href="events.html">Events</a>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Add New Room</h2>
+      <input type="text" id="room-name" placeholder="Room Name">
+      <input type="number" id="room-price" placeholder="Base Price (Ksh)">
+      <button onclick="addRoom()">Add Room</button>
+    </section>
+
+    <section>
+      <h2>Existing Rooms</h2>
+      <ul id="room-list"></ul>
+    </section>
+  </main>
+
+</body>
+</html>

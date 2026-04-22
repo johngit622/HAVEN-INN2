@@ -1,0 +1,236 @@
+[
+  {
+    "id": 10,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-22",
+    "checkout": "2026-04-23",
+    "basePrice": 5000,
+    "finalPrice": 10000,
+    "createdAt": "2026-04-21T..."
+  },
+  {
+    "id": 2,
+    "email": "jngituki@gmail.com",
+    "roomName": "Deluxe Room",
+    "checkin": "2026-04-24",
+    "checkout": "2026-04-27",
+    "finalPrice": 11900,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T20:41:29.399Z"
+  },
+  {
+    "id": 3,
+    "email": "jngituki@gmail.com",
+    "roomName": "Deluxe Room",
+    "checkin": "2026-04-07",
+    "checkout": "2026-04-24",
+    "finalPrice": 62300,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T20:47:04.236Z"
+  },
+  {
+    "id": 4,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-24",
+    "checkout": "2026-04-25",
+    "finalPrice": 5000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T20:53:58.918Z"
+  },
+  {
+    "id": 5,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-24",
+    "checkout": "2026-04-26",
+    "finalPrice": 11000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T20:56:29.537Z"
+  },
+  {
+    "id": 6,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-23",
+    "checkout": "2026-04-25",
+    "finalPrice": 10000,
+    "paymentStatus": "paid",
+    "createdAt": "2026-04-21T21:03:50.302Z",
+    "paymentMethod": "mpesa-mock",
+    "paymentRef": "MOCK-1776805472690"
+  },
+  {
+    "id": 7,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-24",
+    "checkout": "2026-04-25",
+    "finalPrice": 5000,
+    "paymentStatus": "paid",
+    "createdAt": "2026-04-21T21:14:40.001Z",
+    "paymentMethod": "mpesa-mock",
+    "paymentRef": "MOCK-1776806449992"
+  },
+  {
+    "id": 8,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-24",
+    "checkout": "2026-04-25",
+    "finalPrice": 5000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T21:26:39.629Z"
+  },
+  {
+    "id": 9,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-24",
+    "checkout": "2026-04-26",
+    "finalPrice": 11000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T21:27:53.546Z"
+  },
+  {
+    "id": 10,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-23",
+    "checkout": "2026-04-25",
+    "finalPrice": 10000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T21:35:37.491Z"
+  },
+  {
+    "id": 11,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-23",
+    "checkout": "2026-04-25",
+    "finalPrice": 10000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T21:40:04.626Z"
+  },
+  {
+    "id": 12,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-23",
+    "checkout": "2026-04-25",
+    "finalPrice": 10000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T21:44:25.598Z"
+  },
+  {
+    "id": 13,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-24",
+    "checkout": "2026-04-26",
+    "finalPrice": 11000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T21:47:11.343Z"
+  },
+  {
+    "id": 14,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-24",
+    "checkout": "2026-04-26",
+    "finalPrice": 11000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T21:48:32.148Z"
+  },
+  {
+    "id": 15,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-23",
+    "checkout": "2026-04-25",
+    "finalPrice": 10000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T21:53:58.954Z"
+  },
+  {
+    "id": 16,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-23",
+    "checkout": "2026-04-26",
+    "finalPrice": 16000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T22:03:06.320Z"
+  },
+  {
+    "id": 17,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-23",
+    "checkout": "2026-04-25",
+    "finalPrice": 10000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T22:04:26.026Z"
+  },
+  {
+    "id": 18,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-23",
+    "checkout": "2026-04-25",
+    "finalPrice": 10000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T22:47:12.219Z"
+  },
+  {
+    "id": 19,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-23",
+    "checkout": "2026-04-25",
+    "finalPrice": 10000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-21T22:56:02.553Z"
+  },
+  {
+    "id": 20,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-23",
+    "checkout": "2026-04-24",
+    "finalPrice": 5000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-22T00:13:53.529Z"
+  },
+  {
+    "id": 21,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-23",
+    "checkout": "2026-04-24",
+    "finalPrice": 5000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-22T11:48:16.732Z"
+  },
+  {
+    "id": 22,
+    "email": "jngituki@gmail.com",
+    "roomName": "Executive Suite",
+    "checkin": "2026-04-24",
+    "checkout": "2026-04-26",
+    "finalPrice": 11000,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-22T11:56:16.534Z"
+  },
+  {
+    "id": 23,
+    "email": "jngituki@gmail.com",
+    "roomName": "Deluxe Room",
+    "checkin": "2026-06-20",
+    "checkout": "2026-06-27",
+    "finalPrice": 25900,
+    "paymentStatus": "pending",
+    "createdAt": "2026-04-22T19:32:58.201Z"
+  }
+]

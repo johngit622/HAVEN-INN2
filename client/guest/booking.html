@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Booking Page</title>
+
+        <link rel="stylesheet" href="../css/style.css" />
+        <script defer src="../js/app.js"></script>
+
+        <style>
+            body {
+                font-family: Arial;
+                background: #f4f6f9;
+                margin: 0;
+            }
+
+            header {
+                background: url("../images/room-bg.jpg") center/cover no-repeat;
+                padding: 30px;
+                text-align: center;
+                color: white;
+                position: relative;
+            }
+
+            header::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.6);
+            }
+
+            header * {
+                position: relative;
+                z-index: 1;
+            }
+
+            nav a {
+                color: white;
+                text-decoration: none;
+                margin: 10px;
+                font-weight: bold;
+            }
+
+            nav a:hover {
+                color: #ffd700;
+            }
+
+            main {
+                max-width: 700px;
+                margin: 40px auto;
+                padding: 0 16px;
+            }
+
+            section {
+                background: white;
+                padding: 28px 24px;
+                border-radius: 18px;
+                margin-bottom: 20px;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            }
+
+            .booking-summary {
+                text-align: center;
+                border: 1px solid #e8edf3;
+            }
+
+            .booking-summary h3 {
+                margin-top: 0;
+                margin-bottom: 18px;
+                font-size: 28px;
+                color: #1f2d3d;
+            }
+
+            .booking-summary p {
+                margin: 14px 0;
+                color: #2c3e50;
+                font-size: 16px;
+            }
+
+            .booking-summary label {
+                display: block;
+                margin-bottom: 6px;
+                font-weight: 600;
+                color: #34495e;
+            }
+
+            .booking-summary input {
+                width: min(360px, 100%);
+                padding: 11px 12px;
+                margin-top: 6px;
+                border: 1px solid #ccd6e0;
+                border-radius: 10px;
+                font-size: 15px;
+                text-align: center;
+                outline: none;
+                transition:
+                    border-color 0.2s,
+                    box-shadow 0.2s;
+            }
+
+            .booking-summary input:focus {
+                border-color: #3498db;
+                box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+            }
+
+            .button-row {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+                margin-top: 16px;
+            }
+
+            button {
+                padding: 11px 16px;
+                border: none;
+                border-radius: 10px;
+                cursor: pointer;
+                font-weight: bold;
+                font-size: 15px;
+                transition:
+                    transform 0.15s ease,
+                    box-shadow 0.2s ease;
+            }
+
+            button:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+            }
+
+            .primary-btn {
+                background: #3498db;
+                color: white;
+            }
+
+            .primary-btn:hover {
+                background: #2980b9;
+            }
+
+            .success-btn {
+                background: #27ae60;
+                color: white;
+            }
+
+            .success-btn:hover {
+                background: #1e8449;
+            }
+
+            .price {
+                font-size: 26px;
+                font-weight: bold;
+                color: #e74c3c;
+                margin-top: 10px;
+            }
+
+            #room {
+                font-weight: 700;
+                color: #0f172a;
+            }
+        </style>
+    </head>
+
+    <body>
+        <header>
+            <h1>Book Your Stay</h1>
+            <nav>
+                <a href="dashboard.html">Home</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- BOOKING SUMMARY -->
+            <section class="booking-summary">
+                <h3>Booking Summary</h3>
+
+                <p>Room: <span id="room">--</span></p>
+
+                <p>
+                    <label for="checkin">Check-in:</label>
+                    <input type="date" id="checkin" />
+                </p>
+
+                <p>
+                    <label for="checkout">Check-out:</label>
+                    <input type="date" id="checkout" />
+                </p>
+
+                <p class="price">Total: <span id="price">Ksh 0</span></p>
+
+                <p>
+                    <label for="phone">Phone Number (M-Pesa):</label>
+                    <input type="text" id="phone" placeholder="+254XXXXXXXXX" />
+                </p>
+
+                <div class="button-row">
+                    <button class="primary-btn" onclick="updatePrice()">
+                        Check Price
+                    </button>
+
+                    <button class="primary-btn" onclick="confirmBooking()">
+                        Confirm Booking
+                    </button>
+
+                    <button class="success-btn" onclick="initiatePayment()">
+                        Pay with M-Pesa
+                    </button>
+                </div>
+            </section>
+        </main>
+    </body>
+</html>

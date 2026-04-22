@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M-Pesa Payment Demo</title>
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --card:</head> #ffffff;
+        --text: #1f2d3d;
+        --muted: #5c6b7a;
+        --primary: #27ae60;
+        --primary-hover: #1e8449;
+        --line: #e6edf5;
+        --danger: #c0392b;</style>
+        --success: #1f8f4d;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #eef5ff 0%, #f7fbff 100%);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+      }
+
+      .card-header {
+        background: #0f172a;
+        color: #fff;
+        padding: 18px 20px;
+      }
+
+      .card-header h1 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+
+      .card-header p {
+        margin: 6px 0 0;
+        color: #d6e4ff;
+        font-size: 0.92rem;
+      }
+
+      form {
+        padding: 20px;
+      }
+
+      .field {
+        margin-bottom: 14px;
+      }
+
+      label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.92rem;
+        margin-bottom: 6px;
+        color: #334155;
+      }
+
+      input {
+        width: 100%;
+        border: 1px solid #cfd9e6;
+        border-radius: 10px;
+        padding: 11px 12px;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      input:focus {
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+      }
+
+      .hint {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      button {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 0.96rem;
+        font-weight: 700;
+        cursor: pointer;
+        background: var(--primary);
+        color: #fff;
+        transition: background 0.2s ease, transform 0.15s ease;
+      }
+
+      button:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        background: #9fb7a7;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .response {
+        margin-top: 14px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        border: 1px solid transparent;
+        display: none;
+        white-space: pre-wrap;
+      }
+
+      .response.info {
+        display: block;
+        color: #0f172a;
+        background: #eef2ff;
+        border-color: #c7d2fe;
+      }
+
+      .response.success {
+        display: block;
+        color: var(--success);
+        background: #eafaf1;
+        border-color: #b8e7cd;
+      }
+
+      .response.error {
+        display: block;
+        color: var(--danger);
+        background: #fff1f0;
+        border-color: #ffd2cd;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="card">
+      <header class="card-header">
+        <</body>h1>M-Pesa Payment</h1>
+        <p>Standalone STK Push demo form</p>
+      </header>
+
+      <form id="paymentForm">
+        <div class="field">
+          <label for="phone">Phone Number (2547XXXXXXXX)</label>
+          <input
+            type="text</p>"
+            id="phone"
+            name="phone"
+            placeholder="254712345678"
+            required
+          />
+          <div class="hint">Use format: 2547XXXXXXXX</div>
+        </div>
+
+        <div class="field">
+          <label for="amount">Amount (KES)</label>
+          <input
+            type="number"
+            id="amount"
+            name="amount"
+            min="1"
+            step="1"
+            placeholder="100"
+            required
+          />
+        </div>
+
+        <button id="payBtn" type="submit">Pay with M-Pesa</button>
+        <div id="response" class="response"></div>
+      </form>
+    </section>
+
+    <script>
+      const form = document.getElementById("paymentForm");
+      const responseBox</script> = document.getElementById("response");
+      const payBtn = document.getElementById("payBtn");
+
+      function setResponse(type, message) {
+        responseBox.className = "response " + type;
+        responseBox.textContent = message;
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const phone = document.getElementById("phone").value.trim();
+        const amount = Number(document.getElementById("amount").value);
+
+        if (!phone || !amount || amount <= 0) {
+          setResponse("error", "Please enter a valid phone number and amount.");
+          return;
+        }
+
+        payBtn.disabled = true;
+        setResponse("info", "Sending STK push request...");
+
+        try {
+          const res = await fetch("/stkpush", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ phone, amount }),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            const errorMessage =
+              (data &&
+                (data.error?.errorMessage ||
+                  data.error?.error_description ||
+                  data.error?.ResponseDescription ||
+                  data.error ||
+                  data.message)) ||
+              "Payment request failed.";
+            setResponse("error", errorMessage);
+            console.error("STK Push error:", data);
+            return;
+          }
+
+          const successMessage =
+            data.CustomerMessage ||
+            data.ResponseDescription ||
+            "STK Push sent! Check your phone to complete payment.";
+          setResponse("success", successMessage);
+          console.log("STK Push response:", data);
+        } catch (error) {
+          setResponse(
+            "error",
+            "Network error. Please confirm the server is running and try again.",
+          );
+          console.error(error);
+        } finally {
+          payBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

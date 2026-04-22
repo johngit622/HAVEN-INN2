@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Register - Haven Inn</title>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial;
+        background: url("../images/login-bg.jpg") no-repeat center center/cover;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      body::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+      }
+
+      .register-box {
+        position: relative;
+        z-index: 1;
+        background: white;
+        padding: 30px;
+        width: 320px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+
+      button {
+        width: 100%;
+        padding: 10px;
+        background: #ff5a5f;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .links {
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="register-box">
+      <h2>Create Account</h2>
+
+      <input type="email" id="email" placeholder="Enter Email" />
+      <input type="password" id="password" placeholder="Enter Password" />
+      <input
+        type="password"
+        id="confirmPassword"
+        placeholder="Confirm Password"
+      />
+
+      <button onclick="registerUser()">Register</button>
+
+      <div class="links">
+        <p>Already have an account? <a href="login.html">Login</a></p>
+      </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+  </body>
+</html>

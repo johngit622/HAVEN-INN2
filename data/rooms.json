@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "name": "Deluxe Room",
+    "price": 3500,
+    "description": "Comfortable deluxe room with WiFi and TV",
+    "image": "images/deluxe.jpg"
+  },
+  {
+    "id": 2,
+    "name": "Executive Suite",
+    "price": 5000,
+    "description": "Luxury suite with balcony and king bed",
+    "image": "images/suite.jpg"
+  }
+]
