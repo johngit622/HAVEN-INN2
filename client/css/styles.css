@@ -1,0 +1,168 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  color: #1f2d3d;
+}
+
+header {
+  background: linear-gradient(135deg, #10223e, #1b3e6f);
+  color: #fff;
+  padding: 18px 20px;
+}
+
+header h1 {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+}
+
+nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: #e7f0ff;
+  text-decoration: none;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+nav a:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+main {
+  max-width: 1100px;
+  margin: 22px auto;
+  padding: 0 14px 18px;
+}
+
+section {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(20, 45, 90, 0.08);
+  border: 1px solid #e6edf7;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  border: 1px solid #e5edf7;
+  border-radius: 12px;
+  padding: 12px;
+  background: #f9fbff;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #4a5c76;
+}
+
+.card p {
+  margin: 8px 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid #cfd8e6;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #2f80ed;
+  color: #fff;
+}
+
+button:hover {
+  background: #246bcb;
+}
+
+button.secondary {
+  background: #e6eef9;
+  color: #1f2d3d;
+}
+
+button.secondary:hover {
+  background: #d7e4f4;
+}
+
+button.danger {
+  background: #e14b4b;
+}
+
+button.danger:hover {
+  background: #bf3838;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #e7eef8;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.badge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.badge.pending {
+  background: #fff3cd;
+  color: #8a6d1f;
+}
+
+.badge.paid {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.action-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+small.muted {
+  color: #60728c;
+}

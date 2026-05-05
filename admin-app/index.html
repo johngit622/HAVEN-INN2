@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Haven Inn Admin Dashboard</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #eef4ff;
+      }
+      header {
+        background: #1f2d3d;
+        color: white;
+        padding: 18px 24px;
+      }
+      header nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      header nav a {
+        color: white;
+        text-decoration: none;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.1);
+      }
+      header nav a:hover {
+        background: rgba(255, 255, 255, 0.18);
+      }
+      main {
+        max-width: 1100px;
+        margin: 24px auto;
+        padding: 0 18px 40px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(170px, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+      .card {
+        background: white;
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 12px 24px rgba(31, 45, 61, 0.08);
+      }
+      .card h3 {
+        margin: 0 0 12px;
+        font-size: 16px;
+        color: #4c5f7a;
+      }
+      .card p {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: #1f2d3d;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-start;
+        margin-bottom: 12px;
+      }
+      .controls input,
+      .controls select,
+      .controls button {
+        border-radius: 10px;
+        border: 1px solid #d8e2ed;
+        padding: 10px 14px;
+        font-size: 15px;
+      }
+      .controls button {
+        background: #4f8df6;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+      .controls button:hover {
+        background: #3d78de;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 24px rgba(31, 45, 61, 0.08);
+      }
+      th,
+      td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f0f3f8;
+        text-align: left;
+      }
+      th {
+        background: #f5f8ff;
+        font-weight: 700;
+        color: #3a4d6b;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 90px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        font-weight: 700;
+      }
+      .badge.paid {
+        background: #d8f6e2;
+        color: #167a35;
+      }
+      .badge.pending {
+        background: #fff2dd;
+        color: #a05c00;
+      }
+      @media (max-width: 920px) {
+        .grid {
+          grid-template-columns: repeat(2, minmax(180px, 1fr));
+        }
+      }
+      @media (max-width: 680px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .controls {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="/admin-app/">Dashboard</a>
+        <a href="/guest/dashboard.html">Guest Site</a>
+        <a
+          href="#"
+          onclick="
+            logout();
+            return false;
+          "
+          >Logout</a
+        >
+      </nav>
+      <h1>Haven Inn Admin Dashboard</h1>
+      <p
+        id="admin-email"
+        style="margin: 8px 0 0; color: #dce6ff; font-size: 0.98rem"
+      ></p>
+    </header>
+
+    <main>
+      <section>
+        <div class="grid">
+          <article class="card">
+            <h3>Total Bookings</h3>
+            <p id="kpi-total-bookings">0</p>
+          </article>
+          <article class="card">
+            <h3>Paid Bookings</h3>
+            <p id="kpi-paid-bookings">0</p>
+          </article>
+          <article class="card">
+            <h3>Pending Payments</h3>
+            <p id="kpi-pending-bookings">0</p>
+          </article>
+          <article class="card">
+            <h3>Total Revenue (Ksh)</h3>
+            <p id="kpi-revenue">0</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="controls">
+          <input
+            type="text"
+            id="booking-search"
+            placeholder="Filter by guest email / room"
+          />
+          <select id="payment-filter">
+            <option value="all">All Payments</option>
+            <option value="paid">Paid</option>
+            <option value="pending">Pending</option>
+          </select>
+          <button onclick="loadBookings()">Refresh</button>
+        </div>
+
+        <table id="booking-table">
+          <tr>
+            <td>Loading bookings...</td>
+          </tr>
+        </table>
+      </section>
+    </main>
+
+    <script src="js/admin.js" defer></script>
+  </body>
+</html>

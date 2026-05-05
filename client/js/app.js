@@ -2,7 +2,82 @@
 let selectedRoom = null;
 let currentBookingId = null;
 
+function getCurrentUserEmail() {
+  return String(localStorage.getItem("user") || "")
+    .trim()
+    .toLowerCase();
+}
+
+async function requireAdminPageAccess() {
+  const email = getCurrentUserEmail();
+
+  if (!email) {
+    alert("Please login first.");
+    window.location.href = "../guest/login.html";
+    return false;
+  }
+
+  try {
+    const res = await fetch(
+      `/api/auth/admin-status?email=${encodeURIComponent(email)}`,
+      {
+        headers: {
+          "x-user-email": email,
+        },
+      },
+    );
+
+    const data = await res.json();
+
+    if (!res.ok || !data.isAdmin) {
+      alert("Access denied. Admins only.");
+      window.location.href = "../guest/dashboard.html";
+      return false;
+    }
+
+    return true;
+  } catch (err) {
+    console.error(err);
+    alert("Unable to verify admin access right now.");
+    window.location.href = "../guest/dashboard.html";
+    return false;
+  }
+}
+
 // ===== AUTH HELPERS =====
+function logout() {
+  localStorage.removeItem("user");
+  window.location.href = "../guest/login.html";
+}
+
+async function showAdminLinkIfAllowed() {
+  const adminLink = document.getElementById("admin-panel-link");
+  const email = getCurrentUserEmail();
+
+  if (!adminLink || !email) return;
+
+  try {
+    const res = await fetch(
+      `/api/auth/admin-status?email=${encodeURIComponent(email)}`,
+      {
+        headers: {
+          "x-user-email": email,
+        },
+      },
+    );
+
+    const data = await res.json();
+    if (res.ok && data.isAdmin) {
+      adminLink.style.display = "inline-block";
+    } else {
+      adminLink.style.display = "none";
+    }
+  } catch (err) {
+    console.error(err);
+    adminLink.style.display = "none";
+  }
+}
+
 function togglePassword(inputId) {
   const input = document.getElementById(inputId);
   if (!input) return;
@@ -112,7 +187,11 @@ async function loginUser() {
 
     localStorage.setItem("user", data.user.email);
     alert("Login successful!");
-    window.location.href = "dashboard.html";
+    if (data.user.isAdmin) {
+      window.location.href = "/admin-app/";
+    } else {
+      window.location.href = "dashboard.html";
+    }
   } catch (err) {
     console.error(err);
     alert("Unable to login right now. Please try again.");
@@ -165,7 +244,7 @@ async function registerUser() {
 }
 
 // ===== INIT =====
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   const path = window.location.pathname.toLowerCase();
 
   // Guest booking page
@@ -179,14 +258,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (checkoutEl) checkoutEl.addEventListener("change", updatePrice);
   }
 
-  // Admin events page
-  if (path.includes("/admin/events.html")) {
-    loadEvents();
+  // Guest dashboard should reveal admin link for admins
+  if (path.includes("/guest/dashboard.html")) {
+    showAdminLinkIfAllowed();
   }
 
-  // Admin dashboard
-  if (path.includes("/admin/dashboard.html")) {
-    loadBookings();
+  if (path.includes("/guest/dashboard.html")) {
+    showAdminLinkIfAllowed();
   }
 });
 
@@ -430,18 +508,24 @@ async function initiatePayment() {
   }
 
   if (!currentBookingId) {
-    alert("Please click 'Confirm Booking' before paying with M-Pesa.");
-    return;
+    await confirmBooking();
+    if (!currentBookingId) {
+      return;
+    }
   }
 
   const phoneInput = document.getElementById("phone");
-  const phone =
-    (phoneInput && phoneInput.value && phoneInput.value.trim()) ||
-    prompt("Enter phone number (2547XXXXXXXX)");
+  const defaultPhone =
+    (phoneInput && phoneInput.value && phoneInput.value.trim()) || "";
+  const phone = prompt("Enter phone number (+254xxxxxxxxx)", defaultPhone);
 
   if (!phone) {
     alert("Phone number required");
     return;
+  }
+
+  if (phoneInput) {
+    phoneInput.value = phone.trim();
   }
 
   try {
@@ -460,7 +544,21 @@ async function initiatePayment() {
     const data = await res.json();
 
     if (res.ok && data.success) {
-      alert(data.customerMessage || "STK push sent. Check your phone.");
+      const phoneForPrompt = data.phoneNumber || phone;
+      const checkoutRequestId = data.checkoutRequestId;
+      const pinPrompt =
+        data.pinPromptMessage ||
+        `Enter M-Pesa PIN on ${phoneForPrompt} to complete payment.`;
+      const customerMsg =
+        data.customerMessage || "STK push sent. Check your phone.";
+
+      // Show initial prompt
+      alert(
+        `${customerMsg}\n\n${pinPrompt}\n\nWaiting for payment confirmation...`,
+      );
+
+      // Start polling for payment status
+      pollPaymentStatus(checkoutRequestId, currentBookingId, phoneForPrompt);
       return;
     }
 
@@ -512,12 +610,244 @@ async function initiatePayment() {
   }
 }
 
+// ===== PAYMENT STATUS POLLING =====
+async function pollPaymentStatus(
+  checkoutRequestId,
+  bookingId,
+  phoneNumber,
+  maxAttempts = 60,
+) {
+  let attempts = 0;
+  const pollInterval = 2000; // Poll every 2 seconds
+  const maxWaitTime = 5 * 60 * 1000; // 5 minutes max
+
+  const statusCheckUI = createPaymentStatusUI();
+
+  const pollTimer = setInterval(async () => {
+    attempts++;
+    const elapsedSeconds = Math.round((attempts * pollInterval) / 1000);
+
+    try {
+      const res = await fetch(
+        apiUrl(
+          `/api/mpesa/payment-status?checkoutRequestId=${encodeURIComponent(checkoutRequestId)}`,
+        ),
+      );
+      const data = await res.json();
+
+      if (res.ok && data.payment) {
+        const payment = data.payment;
+
+        // Update UI
+        statusCheckUI.update(
+          payment.status,
+          elapsedSeconds,
+          payment.resultDesc || "Waiting...",
+        );
+
+        if (payment.status === "completed") {
+          clearInterval(pollTimer);
+          statusCheckUI.showSuccess(
+            `Payment successful!\nAmount: Ksh ${payment.amount}\nReceipt: ${payment.mpesaReceipt || "N/A"}`,
+          );
+          await refreshBookingStatus(bookingId);
+          return;
+        } else if (payment.status === "failed") {
+          clearInterval(pollTimer);
+          statusCheckUI.showError(
+            `Payment failed: ${payment.resultDesc || "Unknown error"}`,
+          );
+          return;
+        }
+      }
+
+      // Check if max wait time exceeded
+      if (elapsedSeconds >= 300) {
+        clearInterval(pollTimer);
+        statusCheckUI.showTimeout();
+        return;
+      }
+    } catch (err) {
+      console.error("Payment status check error:", err);
+      statusCheckUI.update(
+        "checking",
+        elapsedSeconds,
+        "Checking payment status...",
+      );
+    }
+  }, pollInterval);
+}
+
+function createPaymentStatusUI() {
+  let statusBox = document.getElementById("payment-status-box");
+
+  if (!statusBox) {
+    const container =
+      document.querySelector(".booking-summary") || document.body;
+    statusBox = document.createElement("div");
+    statusBox.id = "payment-status-box";
+    statusBox.style.cssText = `
+      margin-top: 20px;
+      padding: 16px;
+      background: #e8f4fd;
+      border: 2px solid #3498db;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 16px;
+      color: #1f2d3d;
+    `;
+    container.appendChild(statusBox);
+  }
+
+  return {
+    update(status, elapsedSeconds, message) {
+      let icon = "⏳";
+      let bgColor = "#e8f4fd";
+      let borderColor = "#3498db";
+      let textColor = "#2980b9";
+
+      if (status === "completed") {
+        icon = "✅";
+        bgColor = "#d5f4e6";
+        borderColor = "#27ae60";
+        textColor = "#16a085";
+      } else if (status === "failed") {
+        icon = "❌";
+        bgColor = "#fadbd8";
+        borderColor = "#e74c3c";
+        textColor = "#c0392b";
+      }
+
+      statusBox.style.background = bgColor;
+      statusBox.style.borderColor = borderColor;
+      statusBox.innerHTML = `
+        <div style="font-weight: bold; margin-bottom: 8px;">
+          ${icon} Payment Status: ${status.charAt(0).toUpperCase() + status.slice(1)}
+        </div>
+        <div style="font-size: 14px; color: #7f8c8d; margin-bottom: 6px;">
+          Elapsed: ${elapsedSeconds}s (max 300s)
+        </div>
+        <div style="font-size: 14px; color: ${textColor};">
+          ${message}
+        </div>
+      `;
+    },
+
+    showSuccess(message) {
+      statusBox.style.background = "#d5f4e6";
+      statusBox.style.borderColor = "#27ae60";
+      statusBox.innerHTML = `
+        <div style="font-weight: bold; margin-bottom: 8px; font-size: 18px;">
+          ✅ Payment Confirmed!
+        </div>
+        <div style="font-size: 14px; white-space: pre-line; color: #16a085;">
+          ${message}
+        </div>
+        <div style="margin-top: 10px; font-size: 13px; color: #7f8c8d;">
+          Your booking has been confirmed.
+        </div>
+      `;
+    },
+
+    showError(message) {
+      statusBox.style.background = "#fadbd8";
+      statusBox.style.borderColor = "#e74c3c";
+      statusBox.innerHTML = `
+        <div style="font-weight: bold; margin-bottom: 8px; font-size: 18px;">
+          ❌ Payment Failed
+        </div>
+        <div style="font-size: 14px; color: #c0392b; margin-bottom: 10px;">
+          ${message}
+        </div>
+        <button onclick="document.getElementById('payment-status-box').remove()" style="
+          padding: 8px 16px;
+          background: #e74c3c;
+          color: white;
+          border: none;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: bold;
+        ">
+          Dismiss
+        </button>
+      `;
+    },
+
+    showTimeout() {
+      statusBox.style.background = "#ffeaa7";
+      statusBox.style.borderColor = "#f39c12";
+      statusBox.innerHTML = `
+        <div style="font-weight: bold; margin-bottom: 8px; font-size: 18px;">
+          ⏱️ Payment Status Unknown
+        </div>
+        <div style="font-size: 14px; color: #d68910; margin-bottom: 10px;">
+          Payment check timed out. Your payment may still be processing.
+        </div>
+        <button onclick="location.reload()" style="
+          padding: 8px 16px;
+          background: #f39c12;
+          color: white;
+          border: none;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: bold;
+          margin-right: 8px;
+        ">
+          Refresh Status
+        </button>
+        <button onclick="document.getElementById('payment-status-box').remove()" style="
+          padding: 8px 16px;
+          background: #95a5a6;
+          color: white;
+          border: none;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: bold;
+        ">
+          Dismiss
+        </button>
+      `;
+    },
+  };
+}
+
+async function refreshBookingStatus(bookingId) {
+  try {
+    const res = await fetch(`/api/bookings?id=${bookingId}`);
+    const data = await res.json();
+
+    if (data.success && data.booking) {
+      const booking = data.booking;
+
+      // Update the price display with actual final price
+      const priceEl = document.getElementById("price");
+      if (priceEl) {
+        priceEl.textContent =
+          "Ksh " + Number(booking.finalPrice).toLocaleString();
+      }
+
+      // Show success summary
+      setTimeout(() => {
+        alert(
+          `✅ Booking Confirmed!\n\nBooking ID: ${booking.id}\nRoom: ${booking.roomName}\nCheck-in: ${booking.checkin}\nCheck-out: ${booking.checkout}\nTotal: Ksh ${Number(booking.finalPrice).toLocaleString()}\n\nThank you for booking with Haven Inn!`,
+        );
+        // Redirect to dashboard after 1 second
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 1000);
+      }, 500);
+    }
+  } catch (err) {
+    console.error("Error refreshing booking:", err);
+  }
+}
+
 // ===== ADMIN: EVENTS =====
 async function loadEvents() {
-  const list = document.getElementById("event-list");
-  if (!list) return;
+  const table = document.getElementById("event-table");
+  if (!table) return;
 
-  list.innerHTML = "<li>Loading events...</li>";
+  table.innerHTML = "<tr><td>Loading events...</td></tr>";
 
   try {
     const res = await fetch("/api/events");
@@ -526,24 +856,45 @@ async function loadEvents() {
     const events = Array.isArray(data.events) ? data.events : [];
 
     if (!events.length) {
-      list.innerHTML = "<li>No events configured yet.</li>";
+      table.innerHTML = "<tr><td>No events configured yet.</td></tr>";
       return;
     }
 
-    list.innerHTML = events
-      .map((event) => {
-        const name = event.name || "Unnamed event";
-        const start = safeDateString(event.start);
-        const end = safeDateString(event.end);
-        const factor = Number(event.factor || 0);
-        const pct = Math.round(factor * 100);
+    table.innerHTML = `
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Duration</th>
+        <th>Impact</th>
+        <th>Action</th>
+      </tr>
+      ${events
+        .map((event) => {
+          const name = event.name || "Unnamed event";
+          const start = safeDateString(event.start);
+          const end = safeDateString(event.end);
+          const factor = Number(event.factor || 0);
+          const pct = Math.round(factor * 100);
 
-        return `<li><strong>${name}</strong> — ${start} to ${end} (Price impact: +${pct}%)</li>`;
-      })
-      .join("");
+          return `
+            <tr>
+              <td>${event.id || "-"}</td>
+              <td>${name}</td>
+              <td>${start} → ${end}</td>
+              <td>+${pct}%</td>
+              <td>
+                <div class="action-row">
+                  <button class="danger" onclick="deleteEvent(${Number(event.id) || 0})">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("")}
+    `;
   } catch (err) {
     console.error(err);
-    list.innerHTML = "<li>Failed to load events.</li>";
+    table.innerHTML = "<tr><td>Failed to load events.</td></tr>";
   }
 }
 
@@ -571,12 +922,14 @@ async function addEvent() {
   }
 
   try {
+    const userEmail = getCurrentUserEmail();
     const res = await fetch("/api/events", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "x-user-email": userEmail,
       },
-      body: JSON.stringify({ name, start, end, factor }),
+      body: JSON.stringify({ name, start, end, factor, email: userEmail }),
     });
 
     const data = await res.json();
@@ -600,6 +953,207 @@ async function addEvent() {
   }
 }
 
+async function deleteEvent(eventId) {
+  if (!eventId) return;
+
+  const confirmed = confirm("Delete this event?");
+  if (!confirmed) return;
+
+  try {
+    const userEmail = getCurrentUserEmail();
+    const res = await fetch(
+      `/api/events/${eventId}?email=${encodeURIComponent(userEmail)}`,
+      {
+        method: "DELETE",
+        headers: {
+          "x-user-email": userEmail,
+        },
+      },
+    );
+
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      alert(data.error || "Failed to delete event");
+      return;
+    }
+
+    loadEvents();
+  } catch (err) {
+    console.error(err);
+    alert("Server error while deleting event.");
+  }
+}
+
+// ===== ADMIN: ROOMS =====
+async function loadRooms() {
+  const table = document.getElementById("room-table");
+  if (!table) return;
+
+  table.innerHTML = "<tr><td>Loading rooms...</td></tr>";
+
+  try {
+    const res = await fetch("/api/rooms");
+    const data = await res.json();
+
+    const rooms = Array.isArray(data.rooms) ? data.rooms : [];
+
+    if (!rooms.length) {
+      table.innerHTML = "<tr><td>No rooms available.</td></tr>";
+      return;
+    }
+
+    table.innerHTML = `
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Price (Ksh)</th>
+        <th>Image</th>
+        <th>Description</th>
+        <th>Action</th>
+      </tr>
+      ${rooms
+        .map((room) => {
+          const id = Number(room.id) || 0;
+          const image = room.image || "-";
+          const description = room.description || "-";
+
+          return `
+            <tr>
+              <td>${id}</td>
+              <td>${room.name || "-"}</td>
+              <td>${Number(room.price || 0).toLocaleString()}</td>
+              <td>${image}</td>
+              <td>${description}</td>
+              <td>
+                <div class="action-row">
+                  <button class="secondary" onclick='editRoom(${JSON.stringify(
+                    room,
+                  )})'>Edit</button>
+                  <button class="danger" onclick="deleteRoom(${id})">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("")}
+    `;
+  } catch (err) {
+    console.error(err);
+    table.innerHTML = "<tr><td>Failed to load rooms.</td></tr>";
+  }
+}
+
+function resetRoomForm() {
+  const idEl = document.getElementById("room-id");
+  const nameEl = document.getElementById("room-name");
+  const priceEl = document.getElementById("room-price");
+  const imageEl = document.getElementById("room-image");
+  const descEl = document.getElementById("room-description");
+
+  if (idEl) idEl.value = "";
+  if (nameEl) nameEl.value = "";
+  if (priceEl) priceEl.value = "";
+  if (imageEl) imageEl.value = "";
+  if (descEl) descEl.value = "";
+}
+
+function editRoom(room) {
+  if (!room) return;
+  const idEl = document.getElementById("room-id");
+  const nameEl = document.getElementById("room-name");
+  const priceEl = document.getElementById("room-price");
+  const imageEl = document.getElementById("room-image");
+  const descEl = document.getElementById("room-description");
+
+  if (idEl) idEl.value = room.id || "";
+  if (nameEl) nameEl.value = room.name || "";
+  if (priceEl) priceEl.value = room.price || "";
+  if (imageEl) imageEl.value = room.image || "";
+  if (descEl) descEl.value = room.description || "";
+}
+
+async function saveRoom() {
+  const id = document.getElementById("room-id")?.value;
+  const name = document.getElementById("room-name")?.value?.trim();
+  const price = Number(document.getElementById("room-price")?.value || 0);
+  const image = document.getElementById("room-image")?.value?.trim();
+  const description = document
+    .getElementById("room-description")
+    ?.value?.trim();
+
+  if (!name || price <= 0) {
+    return;
+  }
+
+  const payload = {
+    name,
+    price,
+    image: image || "images/deluxe.jpg",
+    description: description || "No description provided",
+  };
+
+  const isEdit = Boolean(id);
+  const endpoint = isEdit ? `/api/rooms/${id}` : "/api/rooms";
+  const method = isEdit ? "PUT" : "POST";
+
+  try {
+    const userEmail = getCurrentUserEmail();
+    const res = await fetch(endpoint, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        "x-user-email": userEmail,
+      },
+      body: JSON.stringify({ ...payload, email: userEmail }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      alert(data.error || "Failed to save room");
+      return;
+    }
+
+    resetRoomForm();
+    loadRooms();
+  } catch (err) {
+    console.error(err);
+    alert("Server error while saving room.");
+  }
+}
+
+async function deleteRoom(roomId) {
+  if (!roomId) return;
+
+  const confirmed = confirm("Delete this room?");
+  if (!confirmed) return;
+
+  try {
+    const userEmail = getCurrentUserEmail();
+    const res = await fetch(
+      `/api/rooms/${roomId}?email=${encodeURIComponent(userEmail)}`,
+      {
+        method: "DELETE",
+        headers: {
+          "x-user-email": userEmail,
+        },
+      },
+    );
+
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      alert(data.error || "Failed to delete room");
+      return;
+    }
+
+    loadRooms();
+  } catch (err) {
+    console.error(err);
+    alert("Server error while deleting room.");
+  }
+}
+
 // ===== ADMIN: BOOKINGS DASHBOARD =====
 async function loadBookings() {
   const table = document.getElementById("booking-table");
@@ -618,31 +1172,52 @@ async function loadBookings() {
 
     const bookings = Array.isArray(data.bookings) ? data.bookings : [];
 
-    if (!bookings.length) {
-      table.innerHTML = "<tr><td>No bookings yet.</td></tr>";
+    const query = (
+      document.getElementById("booking-search")?.value || ""
+    ).toLowerCase();
+    const paymentFilter =
+      document.getElementById("payment-filter")?.value || "all";
+
+    const filteredBookings = bookings.filter((b) => {
+      const payment = String(b.paymentStatus || "pending").toLowerCase();
+      const matchPayment = paymentFilter === "all" || payment === paymentFilter;
+
+      const haystack = `${b.email || ""} ${b.roomName || ""}`.toLowerCase();
+      const matchQuery = !query || haystack.includes(query);
+
+      return matchPayment && matchQuery;
+    });
+
+    updateBookingKpis(bookings);
+
+    if (!filteredBookings.length) {
+      table.innerHTML = "<tr><td>No bookings matched your filter.</td></tr>";
       return;
     }
 
     table.innerHTML = `
       <tr>
-        <th style="padding:8px; border-bottom:1px solid #ddd;">ID</th>
-        <th style="padding:8px; border-bottom:1px solid #ddd;">Guest</th>
-        <th style="padding:8px; border-bottom:1px solid #ddd;">Room</th>
-        <th style="padding:8px; border-bottom:1px solid #ddd;">Dates</th>
-        <th style="padding:8px; border-bottom:1px solid #ddd;">Amount</th>
-        <th style="padding:8px; border-bottom:1px solid #ddd;">Payment</th>
+        <th>ID</th>
+        <th>Guest</th>
+        <th>Room</th>
+        <th>Dates</th>
+        <th>Amount</th>
+        <th>Payment</th>
       </tr>
-      ${bookings
+      ${filteredBookings
         .map((b) => {
           const amount = Number(b.finalPrice || 0).toLocaleString();
+          const payment = String(b.paymentStatus || "pending").toLowerCase();
+          const badgeClass = payment === "paid" ? "paid" : "pending";
+
           return `
             <tr>
-              <td style="padding:8px; border-bottom:1px solid #eee;">${b.id}</td>
-              <td style="padding:8px; border-bottom:1px solid #eee;">${b.email || "-"}</td>
-              <td style="padding:8px; border-bottom:1px solid #eee;">${b.roomName || "-"}</td>
-              <td style="padding:8px; border-bottom:1px solid #eee;">${safeDateString(b.checkin)} → ${safeDateString(b.checkout)}</td>
-              <td style="padding:8px; border-bottom:1px solid #eee;">Ksh ${amount}</td>
-              <td style="padding:8px; border-bottom:1px solid #eee;">${b.paymentStatus || "pending"}</td>
+              <td>${b.id}</td>
+              <td>${b.email || "-"}</td>
+              <td>${b.roomName || "-"}</td>
+              <td>${safeDateString(b.checkin)} → ${safeDateString(b.checkout)}</td>
+              <td>Ksh ${amount}</td>
+              <td><span class="badge ${badgeClass}">${payment}</span></td>
             </tr>
           `;
         })
@@ -652,4 +1227,27 @@ async function loadBookings() {
     console.error(err);
     table.innerHTML = "<tr><td>Server error loading bookings.</td></tr>";
   }
+}
+
+function updateBookingKpis(bookings) {
+  const list = Array.isArray(bookings) ? bookings : [];
+  const total = list.length;
+  const paid = list.filter(
+    (b) => String(b.paymentStatus || "pending").toLowerCase() === "paid",
+  ).length;
+  const pending = total - paid;
+  const revenue = list.reduce(
+    (sum, b) => sum + (Number(b.finalPrice || 0) || 0),
+    0,
+  );
+
+  const totalEl = document.getElementById("kpi-total-bookings");
+  const paidEl = document.getElementById("kpi-paid-bookings");
+  const pendingEl = document.getElementById("kpi-pending-bookings");
+  const revenueEl = document.getElementById("kpi-revenue");
+
+  if (totalEl) totalEl.textContent = String(total);
+  if (paidEl) paidEl.textContent = String(paid);
+  if (pendingEl) pendingEl.textContent = String(pending);
+  if (revenueEl) revenueEl.textContent = revenue.toLocaleString();
 }

@@ -1,240 +1,244 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Room Details | Haven Inn</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Room Details | Haven Inn</title>
 
-        <style>
-            :root {
-                --bg: #f4f7fb;
-                --card: #ffffff;
-                --text: #1f2d3d;
-                --muted: #5c6b7a;
-                --success: #27ae60;
-                --success-hover: #1e8449;
-                --line: #e6edf5;
-            }
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --text: #1f2d3d;
+        --muted: #5c6b7a;
+        --success: #27ae60;
+        --success-hover: #1e8449;
+        --line: #e6edf5;
+      }
 
-            * {
-                box-sizing: border-box;
-            }
+      * {
+        box-sizing: border-box;
+      }
 
-            body {
-                margin: 0;
-                font-family: Arial, sans-serif;
-                background: var(--bg);
-                color: var(--text);
-            }
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
 
-            header {
-                background: url("../images/room-bg.jpg") center/cover no-repeat;
-                position: relative;
-                text-align: center;
-                color: #fff;
-                padding: 38px 16px;
-            }
+      header {
+        background: url("../images/room-bg.jpg") center/cover no-repeat;
+        position: relative;
+        text-align: center;
+        color: #fff;
+        padding: 38px 16px;
+      }
 
-            header::after {
-                content: "";
-                position: absolute;
-                inset: 0;
-                background: rgba(0, 0, 0, 0.58);
-            }
+      header::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.58);
+      }
 
-            header > * {
-                position: relative;
-                z-index: 1;
-            }
+      header > * {
+        position: relative;
+        z-index: 1;
+      }
 
-            header h1 {
-                margin: 0 0 8px;
-                font-size: 2rem;
-            }
+      header h1 {
+        margin: 0 0 8px;
+        font-size: 2rem;
+      }
 
-            header p {
-                margin: 0;
-                opacity: 0.95;
-            }
+      header p {
+        margin: 0;
+        opacity: 0.95;
+      }
 
-            main {
-                max-width: 760px;
-                margin: 38px auto;
-                padding: 0 16px;
-            }
+      main {
+        max-width: 760px;
+        margin: 38px auto;
+        padding: 0 16px;
+      }
 
-            .card {
-                background: var(--card);
-                border: 1px solid var(--line);
-                border-radius: 18px;
-                padding: 24px;
-                text-align: center;
-                box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
-            }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+      }
 
-            #name {
-                margin: 0 0 14px;
-                font-size: 1.9rem;
-                color: #0f172a;
-            }
+      #name {
+        margin: 0 0 14px;
+        font-size: 1.9rem;
+        color: #0f172a;
+      }
 
-            .image-wrap {
-                border-radius: 14px;
-                overflow: hidden;
-                border: 1px solid #dfe6ef;
-                margin-bottom: 16px;
-            }
+      .image-wrap {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid #dfe6ef;
+        margin-bottom: 16px;
+      }
 
-            #image {
-                width: 100%;
-                height: 360px;
-                object-fit: cover;
-                display: block;
-            }
+      #image {
+        width: 100%;
+        height: 360px;
+        object-fit: cover;
+        display: block;
+      }
 
-            #desc {
-                margin: 0 auto 14px;
-                max-width: 640px;
-                color: var(--muted);
-                line-height: 1.6;
-            }
+      #desc {
+        margin: 0 auto 14px;
+        max-width: 640px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
 
-            #price {
-                margin: 0 0 20px;
-                font-size: 1.45rem;
-                color: #e74c3c;
-            }
+      #price {
+        margin: 0 0 20px;
+        font-size: 1.45rem;
+        color: #e74c3c;
+      }
 
-            .actions {
-                display: flex;
-                justify-content: center;
-                flex-wrap: wrap;
-                gap: 10px;
-            }
+      .actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
 
-            .btn-link,
-            .btn {
-                border: none;
-                border-radius: 10px;
-                padding: 11px 16px;
-                font-size: 15px;
-                font-weight: 700;
-                cursor: pointer;
-                text-decoration: none;
-                transition:
-                    transform 0.15s ease,
-                    box-shadow 0.2s ease,
-                    background 0.2s;
-            }
+      .btn-link,
+      .btn {
+        border: none;
+        border-radius: 10px;
+        padding: 11px 16px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.2s ease,
+          background 0.2s;
+      }
 
-            .btn-link:hover,
-            .btn:hover {
-                transform: translateY(-1px);
-                box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
-            }
+      .btn-link:hover,
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+      }
 
-            .btn-back {
-                background: #e8eff7;
-                color: #2e3e50;
-            }
+      .btn-back {
+        background: #e8eff7;
+        color: #2e3e50;
+      }
 
-            .btn-back:hover {
-                background: #dbe6f2;
-            }
+      .btn-back:hover {
+        background: #dbe6f2;
+      }
 
-            .btn-book {
-                background: var(--success);
-                color: #fff;
-            }
+      .btn-book {
+        background: var(--success);
+        color: #fff;
+      }
 
-            .btn-book:hover {
-                background: var(--success-hover);
-            }
+      .btn-book:hover {
+        background: var(--success-hover);
+      }
 
-            @media (max-width: 640px) {
-                #image {
-                    height: 260px;
-                }
+      @media (max-width: 640px) {
+        #image {
+          height: 260px;
+        }
 
-                #name {
-                    font-size: 1.5rem;
-                }
+        #name {
+          font-size: 1.5rem;
+        }
 
-                #price {
-                    font-size: 1.25rem;
-                }
-            }
-        </style>
-    </head>
+        #price {
+          font-size: 1.25rem;
+        }
+      }
+    </style>
+  </head>
 
-    <body>
-        <header>
-            <h1>Room Details</h1>
-            <p>Review your selected room before booking</p>
-        </header>
+  <body>
+    <header>
+      <h1>Room Details</h1>
+      <p>Review your selected room before booking</p>
+    </header>
 
-        <main>
-            <section class="card">
-                <h2 id="name">Selected Room</h2>
+    <main>
+      <section class="card">
+        <h2 id="name">Selected Room</h2>
 
-                <div class="image-wrap">
-                    <img id="image" alt="Room image" />
-                </div>
+        <div class="image-wrap">
+          <img id="image" alt="Room image" />
+        </div>
 
-                <p id="desc">Room description will appear here.</p>
-                <h3 id="price">Ksh 0 / night</h3>
+        <p id="desc">Room description will appear here.</p>
+        <h3 id="price">Ksh 0 / night</h3>
 
-                <div class="actions">
-                    <a class="btn-link btn-back" href="dashboard.html"
-                        >Back to Rooms</a
-                    >
-                    <button class="btn btn-book" onclick="bookRoom()">
-                        Book Now
-                    </button>
-                </div>
-            </section>
-        </main>
+        <div class="actions">
+          <a class="btn-link btn-back" href="dashboard.html">Back to Rooms</a>
+          <button class="btn btn-book" onclick="bookRoom()">Book Now</button>
+        </div>
+      </section>
+    </main>
 
-        <script>
-            document.getElementById("name").innerText =
-                localStorage.getItem("roomName") || "Selected Room";
-            document.getElementById("price").innerText =
-                localStorage.getItem("roomPrice") || "Ksh 0 / night";
-            document.getElementById("image").src =
-                localStorage.getItem("roomImage") || "../images/deluxe.jpg";
-            document.getElementById("desc").innerText =
-                localStorage.getItem("roomDesc") || "No description available.";
+    <script>
+      const savedSelectedRoom =
+        JSON.parse(localStorage.getItem("selectedRoom") || "{}") || {};
 
-            function bookRoom() {
-                const user = localStorage.getItem("user");
+      const roomName =
+        savedSelectedRoom.name ||
+        localStorage.getItem("roomName") ||
+        "Selected Room";
+      const roomPrice =
+        savedSelectedRoom.displayPrice ||
+        localStorage.getItem("roomPrice") ||
+        "Ksh 0 / night";
+      const roomImage =
+        savedSelectedRoom.image ||
+        localStorage.getItem("roomImage") ||
+        "../images/deluxe.jpg";
+      const roomDesc =
+        savedSelectedRoom.description ||
+        localStorage.getItem("roomDesc") ||
+        "No description available.";
 
-                if (!user) {
-                    alert("Please login first");
-                    window.location.href = "login.html";
-                    return;
-                }
+      document.getElementById("name").innerText = roomName;
+      document.getElementById("price").innerText = roomPrice;
+      document.getElementById("image").src = roomImage;
+      document.getElementById("desc").innerText = roomDesc;
 
-                const selectedRoom = {
-                    name: localStorage.getItem("roomName"),
-                    image: localStorage.getItem("roomImage"),
-                    description: localStorage.getItem("roomDesc"),
-                    price:
-                        Number(
-                            String(
-                                localStorage.getItem("roomPrice") || "",
-                            ).replace(/[^\d.]/g, ""),
-                        ) || 0,
-                };
+      function bookRoom() {
+        const user = localStorage.getItem("user");
 
-                localStorage.setItem(
-                    "selectedRoom",
-                    JSON.stringify(selectedRoom),
-                );
-                window.location.href = "booking.html";
-            }
-        </script>
+        if (!user) {
+          alert("Please login first");
+          window.location.href = "login.html";
+          return;
+        }
 
-        <script src="../js/app.js"></script>
-    </body>
+        const selectedRoom = {
+          name: roomName,
+          image: roomImage,
+          description: roomDesc,
+          price: Number(String(roomPrice || "").replace(/[^\d.]/g, "")) || 0,
+        };
+
+        localStorage.setItem("selectedRoom", JSON.stringify(selectedRoom));
+        window.location.href = "booking.html";
+      }
+    </script>
+
+    <script src="../js/app.js"></script>
+  </body>
 </html>
 <!--</head></title></style></body></header></h1></p></main></script>-->
